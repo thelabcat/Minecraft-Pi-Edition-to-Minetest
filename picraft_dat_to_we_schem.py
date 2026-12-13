@@ -66,6 +66,7 @@ for i in range(len(blocklist)):
         if blocklist[i] not in unsupported:
             print(blocklist[i], "not supported")
             unsupported.append(blocklist[i])
+        continue
     param2=0
     if type(lookup)==str:
         name=lookup

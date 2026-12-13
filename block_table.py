@@ -105,6 +105,7 @@ ID_TO_NAME={
     195: 'DOOR_JUNGLE',
     196: 'DOOR_ACACIA',
     197: 'DOOR_DARK_OAK',
+    245: 'STONECUTTER',
     246: 'GLOWING_OBSIDIAN',
     247: 'NETHER_REACTOR_CORE',
     59: "WHEAT",
@@ -146,14 +147,15 @@ TRANSLATE = {
 
     "BEDROCK" : "default:desert_stone",
 
-    "WATER_FLOWING" : ["default:water_source"]+["default:air"]*7,
-    "WATER" : ["default:water_source"]+["default:air"]*7,
-    "WATER_STATIONARY" : ["default:water_source"]+["default:air"]*7,
-    "LAVA_FLOWING" : ["default:lava_source"]+["default:air"]*7,
-    "LAVA" : ["default:lava_source"]+["default:air"]*7,
-    "LAVA_STATIONARY" : ["default:lava_source"]+["default:air"]*7,
-    #Minecraft data on liquid goes through 8 fill levels,
-    #(from full to almost empty), plus 8 unknown levels?
+    #Minecraft liquid data: the low 3 bits are the level (0 = full source, 1 = fullest flow, 7 = thinnest),
+    #and bit 3 marks falling liquid, so data 8 is still a source.
+    #Luanti flowing liquid stores the level in param2 the other way round (7 = fullest flow, 1 = thinnest).
+    "WATER_FLOWING" : [("default:water_source", 0) if d%8==0 else ("default:water_flowing", 8-d%8) for d in range(16)],
+    "WATER" : [("default:water_source", 0) if d%8==0 else ("default:water_flowing", 8-d%8) for d in range(16)],
+    "WATER_STATIONARY" : [("default:water_source", 0) if d%8==0 else ("default:water_flowing", 8-d%8) for d in range(16)],
+    "LAVA_FLOWING" : [("default:lava_source", 0) if d%8==0 else ("default:lava_flowing", 8-d%8) for d in range(16)],
+    "LAVA" : [("default:lava_source", 0) if d%8==0 else ("default:lava_flowing", 8-d%8) for d in range(16)],
+    "LAVA_STATIONARY" : [("default:lava_source", 0) if d%8==0 else ("default:lava_flowing", 8-d%8) for d in range(16)],
 
     "SAND" : "default:sand",
     #Minecraft data on sand can change it to red sand
@@ -238,7 +240,7 @@ TRANSLATE = {
     #Minecraft data on chests goes through three unknown North-facing variants, then SWE.
 
     "DIAMOND_ORE" : "default:stone_with_diamond",
-    "DIAMOND_BLOCK" : "default:diamond_block",
+    "DIAMOND_BLOCK" : "default:diamondblock",
     "CRAFTING_TABLE" : "moreblocks:circular_saw",
 
     "FARMLAND" : ["farming:soil"]+["farming:soil_wet"]*7,
@@ -260,7 +262,8 @@ TRANSLATE = {
     #Minecraft data on ladders goes through three unknown North-facing variants, then SWE.
 
     "RAIL" : "carts:rail",
-    "STAIRS_COBBLESTONE" : "moreblocks:stair_cobble",
+    "STAIRS_COBBLESTONE" : [("moreblocks:stair_cobble", p) for p in (1, 3, 2, 0, 23, 21, 22, 20)],
+    # Same facedir order as the other stairs: back-is-facing EWSN, then upside-down.
 
     "SIGN_WALL" : [("default:sign_wall_wood", p) for p in (5, 5, 5, 4, 2, 3)],
     #Minecraft data on wall-mounted signs goes through three unknown North-facing variants, then SWE.
@@ -363,6 +366,9 @@ TRANSLATE = {
     "DOOR_DARK_OAK" : [("doors:door_wood_"+x, p) for x, p in (("a", 1), ("a", 2), ("a", 3), ("a", 0), ("c", 2), ("c", 3), ("c", 0), ("c", 1))]+["default:air"]*8,
     #Minecraft door data works through space-is-facing (ESWN), then open, then upper.
     #The first door block is West closed bottom, the last is North open top.
+
+    "STONECUTTER" : "default:stone",
+    # Pocket Edition stonecutter. Minetest Game has no matching node.
 
     "GLOWING_OBSIDIAN" : "default:obsidian",
     "NETHER_REACTOR_CORE" : "mesecons_commandblock:commandblock_off",
