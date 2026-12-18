@@ -55,39 +55,39 @@ WorldEdit schematic files (*.we) look like this:
 """
 
 print("Converting to WorldEdit schematic...")
-we_text="5:r1=\"default:stone\";return {"
+entries = []
 
 unsupported=[]
-for i in range(len(blocklist)):
-    if blocklist[i].id==0:
+for block, vec in zip(blocklist, veclist):
+    if block.id==0:
         continue
     try:
-        lookup=TRANSLATE[ID_TO_NAME[blocklist[i].id]]
+        lookup=TRANSLATE[ID_TO_NAME[block.id]]
     except KeyError:
-        if blocklist[i] not in unsupported:
-            print(blocklist[i], "not supported")
-            unsupported.append(blocklist[i])
+        if block not in unsupported:
+            print(block, "not supported")
+            unsupported.append(block)
         continue
     param2=0
     if type(lookup)==str:
         name=lookup
-    elif type(lookup[blocklist[i].data%len(lookup)])==str:
+    elif type(lookup[block.data%len(lookup)])==str:
         try:
-            name=lookup[blocklist[i].data%len(lookup)]
+            name=lookup[block.data%len(lookup)]
         except IndexError:
-            print(lookup, blocklist[i])
+            print(lookup, block)
             name=lookup[0]
     else:
         try:
-            name, param2=lookup[blocklist[i].data%len(lookup)]
+            name, param2=lookup[block.data%len(lookup)]
         except IndexError:
-            print(lookup, blocklist[i])
+            print(lookup, block)
             name, param2=lookup[0]
     if name=="default:air":
         continue
-    we_text+="{x=%i,y=%i,z=%i,name=\"%s\",param2=%i}," % (veclist[i].x+offsetvec.x, veclist[i].y+offsetvec.y, -veclist[i].z+offsetvec.z, name, param2)
+    entries.append(f'{{x={vec.x + offsetvec.x},y={vec.y + offsetvec.y},z={-vec.z + offsetvec.z},name="{name}",param2={param2}}}')
 
-we_text=we_text[:-1]+"}"
+we_text = f'5:r1="default:stone";return {{{",".join(entries)}}}'
 
 with open(out_fn, "w") as f:
     f.write(we_text)
