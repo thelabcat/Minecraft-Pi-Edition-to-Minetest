@@ -11,6 +11,10 @@ from block_table import ID_TO_NAME, TRANSLATE
 from picraft import *
 import pickle
 
+def prompt_vector(prompt):
+    x, y, z = (int(part) for part in input(prompt).split(","))
+    return Vector(x, y, z)
+
 #picraft lists are ordered zxy by default
 
 in_fn=input("Enter path to dat file: ")
@@ -26,8 +30,8 @@ try:
 except EOFError:
     veclist=""
     while len(veclist)!=len(blocklist):
-        startvec=eval("Vector("+input("Enter x, y, z of lowest value corner in Minecraft: ")+")")
-        stopvec=eval("Vector("+input("Enter x, y, z of highest value corner in Minecraft: ")+")")
+        startvec=prompt_vector("Enter x, y, z of lowest value corner in Minecraft: ")
+        stopvec=prompt_vector("Enter x, y, z of highest value corner in Minecraft: ")
         veclist=vector_range(startvec, stopvec)
         if len(veclist)!=len(blocklist):
             print("Size mismatch: Vector range is length", len(veclist), "while block list is length", len(blocklist))
@@ -42,7 +46,7 @@ if out_fn[-3:]!=".we":
 
 print("Start vector is", startvec)
 print("Stop vector is", stopvec)
-offsetvec=eval("Vector("+input("Enter x, y, z of desired offset from 0 in Minetest: ")+")")
+offsetvec=prompt_vector("Enter x, y, z of desired offset from 0 in Minetest: ")
 
 """
 WorldEdit schematic files (*.we) look like this:
