@@ -17,13 +17,16 @@ in_fn=input("Enter path to dat file: ")
 if in_fn[-4:]!=".dat":
     in_fn+=".dat"
 print("Reading...")
-f=open(in_fn, "rb")
-blocklist=pickle.load(f)
-try:
-    startvec=pickle.load(f)
-    stopvec=pickle.load(f)
-    veclist=vector_range(startvec, stopvec)
-except EOFError:
+with open(in_fn, "rb") as f:
+    blocklist=pickle.load(f)
+    try:
+        startvec=pickle.load(f)
+        stopvec=pickle.load(f)
+        veclist=vector_range(startvec, stopvec)
+    except EOFError:
+        veclist = None
+
+if veclist is None:
     veclist=""
     while len(veclist)!=len(blocklist):
         startvec=eval("Vector("+input("Enter x, y, z of lowest value corner in Minecraft: ")+")")
@@ -31,8 +34,6 @@ except EOFError:
         veclist=vector_range(startvec, stopvec)
         if len(veclist)!=len(blocklist):
             print("Size mismatch: Vector range is length", len(veclist), "while block list is length", len(blocklist))
-
-f.close()
 
 out_fn=input("Enter path to .we output file: ")
 if out_fn[-3:]!=".we":
@@ -88,7 +89,6 @@ for i in range(len(blocklist)):
 
 we_text=we_text[:-1]+"}"
 
-f=open(out_fn, "w")
-f.write(we_text)
-f.close()
+with open(out_fn, "w") as f:
+    f.write(we_text)
 print("Done!")
